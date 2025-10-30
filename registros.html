@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registros - SoftHub</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <path d="M9 9h6v6H9z"/>
+                </svg>
+                <span class="brand-name">SoftHub</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="registros.html" class="nav-link active">Registros</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="registros-page">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <h1>Registros de Software</h1>
+                    <p>Gerencie todos os softwares cadastrados no sistema</p>
+                </div>
+                <!-- Adicionando botão para adicionar novo software -->
+                <button class="btn btn-primary" onclick="openAddModal()">
+                    <span class="btn-icon">+</span> Adicionar Software
+                </button>
+            </div>
+
+            <!-- Adicionando barra de busca e filtros -->
+            <div class="filters-container">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Buscar por nome, categoria ou fabricante..." onkeyup="filterTable()">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <div class="filter-group">
+                    <select id="categoryFilter" onchange="filterTable()">
+                        <option value="">Todas as Categorias</option>
+                        <option value="Desenvolvimento">Desenvolvimento</option>
+                        <option value="Design">Design</option>
+                        <option value="Produtividade">Produtividade</option>
+                        <option value="Segurança">Segurança</option>
+                        <option value="Banco de Dados">Banco de Dados</option>
+                    </select>
+                    <select id="licenseFilter" onchange="filterTable()">
+                        <option value="">Todas as Licenças</option>
+                        <option value="Comercial">Comercial</option>
+                        <option value="Open Source">Open Source</option>
+                        <option value="Freemium">Freemium</option>
+                        <option value="Trial">Trial</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="software-table" id="softwareTable">
+                    <thead>
+                        <tr>
+                            <!-- Adicionando ordenação clicável nas colunas -->
+                            <th onclick="sortTable('id')">ID <span class="sort-icon">⇅</span></th>
+                            <th onclick="sortTable('nome')">Nome do Software <span class="sort-icon">⇅</span></th>
+                            <th onclick="sortTable('categoria')">Categoria <span class="sort-icon">⇅</span></th>
+                            <th onclick="sortTable('versao')">Versão <span class="sort-icon">⇅</span></th>
+                            <th onclick="sortTable('licenca')">Licença <span class="sort-icon">⇅</span></th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Será preenchido via JavaScript -->
+                    </tbody>
+                </table>
+                <!-- Adicionando mensagem quando não há resultados -->
+                <div id="noResults" class="no-results" style="display: none;">
+                    <div class="no-results-icon">🔍</div>
+                    <p>Nenhum software encontrado</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de Visualização -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detalhes do Software</h2>
+                <button class="close-btn" onclick="closeModal('viewModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="viewModalBody">
+                <!-- Conteúdo será inserido via JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('viewModal')">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Edição -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Alterar Software</h2>
+                <button class="close-btn" onclick="closeModal('editModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm" onsubmit="saveChanges(event)">
+                    <input type="hidden" id="editId">
+                    <div class="form-group">
+                        <label for="editNome">Nome do Software *</label>
+                        <input type="text" id="editNome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editCategoria">Categoria *</label>
+                        <select id="editCategoria" required>
+                            <option value="Desenvolvimento">Desenvolvimento</option>
+                            <option value="Design">Design</option>
+                            <option value="Produtividade">Produtividade</option>
+                            <option value="Segurança">Segurança</option>
+                            <option value="Banco de Dados">Banco de Dados</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editVersao">Versão *</label>
+                        <input type="text" id="editVersao" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editLicenca">Licença *</label>
+                        <select id="editLicenca" required>
+                            <option value="Comercial">Comercial</option>
+                            <option value="Open Source">Open Source</option>
+                            <option value="Freemium">Freemium</option>
+                            <option value="Trial">Trial</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editFabricante">Fabricante *</label>
+                        <input type="text" id="editFabricante" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editDataInstalacao">Data de Instalação *</label>
+                        <input type="date" id="editDataInstalacao" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('editModal')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveChanges(event)">Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Adicionando modal para adicionar novo software -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Adicionar Novo Software</h2>
+                <button class="close-btn" onclick="closeModal('addModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addForm" onsubmit="addNewSoftware(event)">
+                    <div class="form-group">
+                        <label for="addNome">Nome do Software *</label>
+                        <input type="text" id="addNome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="addCategoria">Categoria *</label>
+                        <select id="addCategoria" required>
+                            <option value="">Selecione uma categoria</option>
+                            <option value="Desenvolvimento">Desenvolvimento</option>
+                            <option value="Design">Design</option>
+                            <option value="Produtividade">Produtividade</option>
+                            <option value="Segurança">Segurança</option>
+                            <option value="Banco de Dados">Banco de Dados</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="addVersao">Versão *</label>
+                        <input type="text" id="addVersao" required placeholder="Ex: 1.0.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="addLicenca">Licença *</label>
+                        <select id="addLicenca" required>
+                            <option value="">Selecione uma licença</option>
+                            <option value="Comercial">Comercial</option>
+                            <option value="Open Source">Open Source</option>
+                            <option value="Freemium">Freemium</option>
+                            <option value="Trial">Trial</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="addFabricante">Fabricante *</label>
+                        <input type="text" id="addFabricante" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="addDataInstalacao">Data de Instalação *</label>
+                        <input type="date" id="addDataInstalacao" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addModal')">Cancelar</button>
+                <button class="btn btn-primary" onclick="addNewSoftware(event)">Adicionar Software</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Adicionando modal de confirmação para deletar -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Confirmar Exclusão</h2>
+                <button class="close-btn" onclick="closeModal('deleteModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Tem certeza que deseja excluir este software?</p>
+                <p class="delete-warning">Esta ação não pode ser desfeita.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('deleteModal')">Cancelar</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 SoftHub by Davi Campos e Sthefany Pereira. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
